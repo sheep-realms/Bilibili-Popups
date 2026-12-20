@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilibili Popups
 // @namespace    sheep-realms
-// @version      1.4.17
+// @version      1.4.18
 // @description  B站内链助手
 // @author       Sheep-realms
 // @match        *://*.bilibili.com/*
@@ -330,6 +330,10 @@ function PopupsFactory() {
         return '<span style="color:#C7A0FF;" title="数字艺术头像">[N]</span>';
     }
 
+    this.aiTag = function() {
+        return '<span style="color:#FF6699;" title="疑似AI账号">[AI]</span>';
+    }
+
     this.desc = function(text, title="简介") {
         return '<p>'+title+'：</p><p class="video-desc">'+text+'</p>';
     }
@@ -595,11 +599,15 @@ function setUserOfficialTag(uid) {
         if (ajson.code == 0) {
             let otag = ajson.data.official.role;
             let nft = ajson.data.face_nft;
+            let isAI = ajson.data?.sys_notice?.id === 78;
             if (otag != 0) {
                 $('#popups .user-group').append(popf.officialTag(otag));
             }
             if (nft == 1) {
                 $('#popups .user-group').append(popf.nftTag());
+            }
+            if (isAI) {
+                $('#popups .user-group').append(popf.aiTag());
             }
         }
     });
@@ -801,6 +809,9 @@ function getUserInfo(uid) {
             }
             if (obj.face_nft == 1) {
                 pop.add('<p style="color:#C7A0FF;">数字艺术头像</p>');
+            }
+            if (obj?.sys_notice?.id === 78) {
+                pop.add('<p style="color:#FF6699;">疑似AI账号</p>');
             }
             pop.add('<p>等级：<span>Lv'+obj.level+'</span></p>');
             pop.add('<hr>');
